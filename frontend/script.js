@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:5000/api/auth";
+const API_URL = "https://dofinity-project-management-tool.onrender.com/api";
 
 // CUSTOM DOFINITY POPUP
 function showPopup(title, message, type = "success", buttonText = "Continue", callback = null) {
