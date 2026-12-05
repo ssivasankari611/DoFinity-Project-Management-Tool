@@ -1,0 +1,705 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOFINITY | Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-logo">
+                <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M59 45 C42 20 18 23 11 43 C3 65 27 84 47 64 L72 35 C90 14 116 28 109 51 C103 73 79 77 62 54"
+                          fill="none" stroke="#FFFFFF" stroke-width="12"
+                          stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M78 48 L88 58 L105 40"
+                          fill="none" stroke="#FFFFFF" stroke-width="9"
+                          stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>DOFINITY</span>
+            </div>
+        </div>
+
+        <p class="menu-heading">WORKSPACE</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="#" class="menu-item active" data-section="tasks">
+                <span>▦</span> My Tasks
+            </a>
+
+            <a href="#" class="menu-item" data-section="calendar">
+                <span>▣</span> Calendar
+            </a>
+
+            <a href="#" class="menu-item" data-section="reports">
+                <span>▥</span> Reports
+            </a>
+
+            <a href="#" class="menu-item" data-section="streaks">
+                <span>♨</span> My Streaks
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <p class="menu-heading">PREFERENCES</p>
+
+            <a href="#" class="menu-item" data-section="settings">
+                <span>⚙</span> Settings
+            </a>
+
+            <button class="logout-button" id="logoutButton">
+                <span>↪</span> Log Out
+            </button>
+
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="profile-avatar" id="userAvatar">U</div>
+            <div>
+                <strong id="sidebarUserName">User</strong>
+                <small>DOFINITY Member</small>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div>
+                <p class="date-label" id="currentDate">TODAY</p>
+                <h1 id="welcomeHeading">Welcome back!</h1>
+                <p class="welcome-subtitle">
+                    Let's make today productive.
+                </p>
+            </div>
+
+            <div class="topbar-actions">
+
+                <div class="streak-indicator">
+                    <span>🔥</span>
+                    <div>
+                        <strong>0 Days</strong>
+                        <small>Current Streak</small>
+                    </div>
+                </div>
+
+                <button
+                    class="theme-toggle"
+                    id="themeToggle"
+                    type="button"
+                    aria-label="Switch to dark mode"
+                    title="Switch theme"
+                >
+                    <span id="themeIcon" aria-hidden="true">☾</span>
+                </button>
+
+                <button class="profile-avatar top-avatar" id="topAvatar">
+                    U
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- TASKS SECTION -->
+        <div id="tasksSection" class="content-section">
+
+            <section class="summary-grid">
+
+                <div class="summary-card lavender">
+                    <div class="summary-icon">▦</div>
+                    <p>Total Tasks</p>
+                    <h2 id="totalTasks">0</h2>
+                    <small>All your tasks</small>
+                </div>
+
+                <div class="summary-card green">
+                    <div class="summary-icon">✓</div>
+                    <p>Completed</p>
+                    <h2 id="completedTasks">0</h2>
+                    <small>Tasks finished</small>
+                </div>
+
+                <div class="summary-card orange">
+                    <div class="summary-icon">◷</div>
+                    <p>Pending</p>
+                    <h2 id="pendingTasks">0</h2>
+                    <small>Tasks to complete</small>
+                </div>
+
+                <div class="summary-card blue">
+                    <div class="summary-icon">↗</div>
+                    <p>In Progress</p>
+                    <h2 id="progressTasks">0</h2>
+                    <small>Currently working on</small>
+                </div>
+
+            </section>
+
+
+            <!-- TASK BOARD -->
+            <section class="board-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>My Task Board</h2>
+                        <p>Organize your work and keep moving forward.</p>
+                    </div>
+
+                    <button class="add-task-button" id="addTaskButton">
+                        + Add New Task
+                    </button>
+                </div>
+
+
+                <div class="task-board">
+
+                    <!-- TO DO -->
+                    <div class="task-column todo-column">
+
+                        <div class="column-heading">
+                            <span class="column-dot purple-dot"></span>
+                            <h3>To Do</h3>
+                            <span class="task-count" id="todoCount">0</span>
+                        </div>
+
+                        <div class="task-list" id="todoList">
+                            <div class="empty-state">No tasks yet</div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- IN PROGRESS -->
+                    <div class="task-column progress-column">
+
+                        <div class="column-heading">
+                            <span class="column-dot blue-dot"></span>
+                            <h3>In Progress</h3>
+                            <span class="task-count" id="progressCount">0</span>
+                        </div>
+
+                        <div class="task-list" id="progressList">
+                            <div class="empty-state">No tasks yet</div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- DONE -->
+                    <div class="task-column done-column">
+
+                        <div class="column-heading">
+                            <span class="column-dot green-dot"></span>
+                            <h3>Done</h3>
+                            <span class="task-count" id="doneCount">0</span>
+                        </div>
+
+                        <div class="task-list" id="doneList">
+                            <div class="empty-state">No completed tasks yet</div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- REPORTS SECTION -->
+        <section id="reportsSection" class="content-section reports-section" hidden>
+
+            <div class="reports-page-heading">
+                <div>
+                    <h2>My Reports</h2>
+                    <p>Track your productivity and understand your progress.</p>
+                </div>
+            </div>
+
+
+            <!-- REPORT SUMMARY -->
+            <div class="reports-summary-grid">
+
+                <div class="report-summary-card lavender">
+                    <span>Total Tasks</span>
+                    <h2 id="reportTotalTasks">0</h2>
+                    <small>Tasks created</small>
+                </div>
+
+                <div class="report-summary-card green">
+                    <span>Completed Tasks</span>
+                    <h2 id="reportCompletedTasks">0</h2>
+                    <small>Tasks finished</small>
+                </div>
+
+                <div class="report-summary-card orange">
+                    <span>Pending Tasks</span>
+                    <h2 id="reportPendingTasks">0</h2>
+                    <small>Tasks remaining</small>
+                </div>
+
+                <div class="report-summary-card blue">
+                    <span>Completion Rate</span>
+                    <h2 id="reportCompletionRate">0%</h2>
+                    <small>Overall productivity</small>
+                </div>
+
+            </div>
+
+
+            <!-- WEEKLY COMPLETION -->
+            <div class="report-card">
+
+                <div class="report-card-heading">
+                 <div>
+                    <h3>Weekly Task Activity</h3>
+                    <p>Compare planned and completed tasks for each day.</p>
+                </div>
+
+                <span class="report-period">Monday – Sunday</span>
+            </div>
+
+                <div id="weeklyChart" class="weekly-chart">
+                    <!-- Generated by JavaScript -->
+                </div>
+
+            </div>
+
+
+            <!-- PLANNED VS COMPLETED -->
+            <div class="report-card">
+
+                <div class="report-card-heading">
+                    <div>
+                        <h3>Planned vs Completed</h3>
+                        <p>Compare your scheduled tasks with completed tasks.</p>
+                    </div>
+                </div>
+
+                <div class="comparison-column-chart"
+                     aria-label="Planned and completed tasks column chart">
+
+                    <div class="comparison-column-item">
+                        <strong class="comparison-column-value"
+                                id="plannedTaskValue">0</strong>
+
+                        <div class="comparison-column-track">
+                            <div id="plannedTaskBar"
+                                 class="comparison-column-fill planned-fill"></div>
+                        </div>
+
+                        <span class="comparison-column-label">Planned</span>
+                    </div>
+
+                    <div class="comparison-column-item">
+                        <strong class="comparison-column-value"
+                                id="completedTaskValue">0</strong>
+
+                        <div class="comparison-column-track">
+                            <div id="completedTaskBar"
+                                 class="comparison-column-fill completed-fill"></div>
+                        </div>
+
+                        <span class="comparison-column-label">Completed</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- DIFFICULTY BREAKDOWN -->
+            <div class="report-card">
+
+                <div class="report-card-heading">
+                    <div>
+                        <h3>Task Difficulty Breakdown</h3>
+                        <p>Understand the difficulty of your tasks.</p>
+                    </div>
+                </div>
+
+                <div class="difficulty-breakdown">
+
+                    <div class="difficulty-item">
+                        <div class="difficulty-label">
+                            <span class="difficulty-dot easy-dot"></span>
+                            <span>Easy</span>
+                            <strong id="easyTaskCount">0</strong>
+                        </div>
+
+                        <div class="difficulty-track">
+                            <div id="easyTaskBar"
+                                 class="difficulty-fill easy-fill"></div>
+                        </div>
+                    </div>
+
+                    <div class="difficulty-item">
+                        <div class="difficulty-label">
+                            <span class="difficulty-dot medium-dot"></span>
+                            <span>Medium</span>
+                            <strong id="mediumTaskCount">0</strong>
+                        </div>
+
+                        <div class="difficulty-track">
+                            <div id="mediumTaskBar"
+                                 class="difficulty-fill medium-fill"></div>
+                        </div>
+                    </div>
+
+                    <div class="difficulty-item">
+                        <div class="difficulty-label">
+                            <span class="difficulty-dot hard-dot"></span>
+                            <span>Hard</span>
+                            <strong id="hardTaskCount">0</strong>
+                        </div>
+
+                        <div class="difficulty-track">
+                            <div id="hardTaskBar"
+                                 class="difficulty-fill hard-fill"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+<!-- MY STREAKS SECTION -->
+<section id="streaksSection" class="content-section streaks-section" hidden>
+
+    <div class="streaks-page-heading">
+        <div>
+            <h2>My Streaks</h2>
+            <p>Build consistency, one completed day at a time.</p>
+        </div>
+    </div>
+
+    <!-- STREAK SUMMARY -->
+    <div class="streak-summary-grid">
+
+        <div class="streak-card current-streak-card">
+            <div class="streak-card-icon">🔥</div>
+            <p>Current Streak</p>
+            <h2><span id="currentStreak">0</span> Days</h2>
+            <small>Keep your momentum going!</small>
+        </div>
+
+        <div class="streak-card best-streak-card">
+            <div class="streak-card-icon">🏆</div>
+            <p>Best Streak</p>
+            <h2><span id="bestStreak">0</span> Days</h2>
+            <small>Your personal best</small>
+        </div>
+
+        <div class="streak-card consistency-card">
+            <div class="streak-card-icon">📊</div>
+            <p>Consistency</p>
+            <h2 id="streakConsistency">0%</h2>
+            <small>Successful active days</small>
+        </div>
+
+    </div>
+
+    <!-- STREAK CALENDAR -->
+    <div class="streak-calendar-card">
+
+        <div class="streak-calendar-heading">
+            <div>
+                <h3>Your Consistency Calendar</h3>
+                <p>See the days you successfully completed all scheduled tasks.</p>
+            </div>
+        </div>
+
+        <div class="streak-calendar-legend">
+            <span><i class="streak-dot successful-dot"></i> Successful day</span>
+            <span><i class="streak-dot incomplete-dot"></i> Incomplete day</span>
+            <span><i class="streak-dot neutral-dot"></i> No scheduled tasks</span>
+        </div>
+
+        <div id="streakCalendar" class="streak-calendar">
+            <!-- Generated by JavaScript -->
+        </div>
+
+    </div>
+
+</section>
+
+<!-- SETTINGS SECTION -->
+<section id="settingsSection" class="content-section settings-section" hidden>
+
+    <div class="settings-page-heading">
+        <h2>Settings</h2>
+        <p>Manage your profile and application preferences.</p>
+    </div>
+
+    <div class="settings-card">
+
+        <div class="settings-card-heading">
+            <h3>Profile Information</h3>
+            <p>Your DOFINITY account details.</p>
+        </div>
+
+        <div class="settings-profile">
+            <div class="settings-avatar" id="settingsAvatar">U</div>
+
+            <div>
+                <h4 id="settingsName">User</h4>
+                <p id="settingsEmail">user@example.com</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="settings-card">
+
+        <div class="settings-card-heading">
+            <h3>Appearance</h3>
+            <p>Choose how DOFINITY looks on your device.</p>
+        </div>
+
+        <div class="settings-option">
+            <div>
+                <strong>Dark Mode</strong>
+                <p>Switch between light and dark themes.</p>
+            </div>
+
+            <label class="settings-switch">
+                <input type="checkbox" id="settingsThemeToggle">
+                <span class="settings-slider"></span>
+            </label>
+        </div>
+
+    </div>
+
+    <div class="settings-card settings-account-card">
+
+        <div class="settings-card-heading">
+            <h3>Account</h3>
+            <p>Manage your DOFINITY session.</p>
+        </div>
+
+        <button type="button" id="settingsLogoutButton">
+            Log Out
+        </button>
+
+    </div>
+
+</section>
+
+
+
+        <!-- CALENDAR SECTION -->
+        <section id="calendarSection"
+                 class="content-section calendar-section"
+                 hidden>
+
+            <div class="calendar-page-heading">
+                <div>
+                    <h2>My Calendar</h2>
+                    <p>Keep track of deadlines and important events.</p>
+                </div>
+            </div>
+
+
+            <!-- CALENDAR LEGEND -->
+            <div class="calendar-legend">
+
+                <span>
+                    <i class="legend-dot task-legend"></i>
+                    Task Deadline
+                </span>
+
+                <span>
+                    <i class="legend-dot event-legend"></i>
+                    Important Event
+                </span>
+
+                <span>
+                    <i class="legend-dot today-legend"></i>
+                    Today
+                </span>
+
+            </div>
+
+
+            <!-- MONTHLY CALENDAR -->
+            <div class="calendar-card">
+
+                <div class="calendar-toolbar">
+
+                    <button id="previousMonth"
+                            class="calendar-nav-button"
+                            type="button">
+                        &#10094;
+                    </button>
+
+                    <h3 id="calendarMonthYear">December 2026</h3>
+
+                    <button id="nextMonth"
+                            class="calendar-nav-button"
+                            type="button">
+                        &#10095;
+                    </button>
+
+                </div>
+
+
+                <div class="calendar-weekdays">
+                    <div>Sun</div>
+                    <div>Mon</div>
+                    <div>Tue</div>
+                    <div>Wed</div>
+                    <div>Thu</div>
+                    <div>Fri</div>
+                    <div>Sat</div>
+                </div>
+
+
+                <div id="calendarGrid" class="calendar-grid">
+                    <!-- Calendar dates generated by JavaScript -->
+                </div>
+
+            </div>
+
+
+            <!-- SELECTED DATE DETAILS -->
+            <div class="selected-date-card">
+
+                <div class="calendar-subheading">
+                    <h3 id="selectedDateHeading">Select a date</h3>
+                    <p>Tasks and events scheduled for this date.</p>
+                </div>
+
+
+                <div class="selected-date-content">
+
+                    <div class="date-detail-group">
+                        <h4>Task Deadlines</h4>
+
+                        <div id="selectedDateTasks"
+                             class="calendar-item-list">
+                            <p class="calendar-empty">
+                                Select a date to view task deadlines.
+                            </p>
+                        </div>
+                    </div>
+
+
+                    <div class="date-detail-group">
+                        <h4>Important Events</h4>
+
+                        <div id="selectedDateEvents"
+                             class="calendar-item-list">
+                            <p class="calendar-empty">
+                                Select a date to view important events.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- IMPORTANT EVENTS -->
+            <div class="important-events-card">
+
+                <div class="important-events-heading">
+                    <div>
+                        <h3>Important Events</h3>
+                        <p>Remember the dates that matter to you.</p>
+                    </div>
+                </div>
+
+
+                <!-- ADD EVENT FORM -->
+                <form id="importantEventForm"
+                      class="important-event-form">
+
+                    <div class="event-form-group">
+                        <label for="eventTitle">Event Title</label>
+
+                        <input
+                            type="text"
+                            id="eventTitle"
+                            placeholder="Enter event title"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="event-form-group">
+                        <label for="eventDate">Event Date</label>
+
+                        <input
+                            type="date"
+                            id="eventDate"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="event-form-group event-description-group">
+                        <label for="eventDescription">Description</label>
+
+                        <textarea
+                            id="eventDescription"
+                            placeholder="Add a short description (optional)"
+                            rows="3"
+                            maxlength="500"
+                        ></textarea>
+                    </div>
+
+
+                    <button type="submit" class="add-event-button">
+                        + Add Important Event
+                    </button>
+
+                </form>
+
+
+                <!-- SAVED EVENTS -->
+                <div class="saved-events-heading">
+                    <h4>Your Saved Events</h4>
+                </div>
+
+                <div id="importantEventsList"
+                     class="important-events-list">
+                    <p class="calendar-empty">
+                        Loading your important events...
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script src="dashboard.js"></script>
+
+</body>
+</html>

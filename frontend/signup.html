@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOFINITY | Sign Up</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .google-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 18px 0;
+            color: #958ba1;
+            font-size: 12px;
+        }
+
+        .google-divider::before,
+        .google-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #ded7e8;
+        }
+
+        .google-button {
+            width: 100%;
+            min-height: 46px;
+            border: 1px solid #ded7e8;
+            border-radius: 9px;
+            background: #ffffff;
+            color: #30243d;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: 0.2s ease;
+        }
+
+        .google-button:hover {
+            background: #f8f5fc;
+            border-color: #9561ce;
+        }
+
+        .google-icon {
+            font-size: 20px;
+            font-weight: 700;
+            color: #4285F4;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="login-container">
+
+    <!-- LEFT PANEL -->
+    <section class="left-panel">
+
+        <header class="brand">
+            <div class="brand-logo">
+
+                <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M59 45 C42 20 18 23 11 43 C3 65 27 84 47 64 L72 35 C90 14 116 28 109 51 C103 73 79 77 62 54"
+                          fill="none" stroke="#FFFFFF" stroke-width="12"
+                          stroke-linecap="round" stroke-linejoin="round"/>
+
+                    <path d="M78 48 L88 58 L105 40"
+                          fill="none" stroke="#FFFFFF" stroke-width="9"
+                          stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+
+                <span>DOFINITY</span>
+            </div>
+        </header>
+
+        <div class="brand-content">
+            <span class="eyebrow">YOUR PRODUCTIVITY COMPANION</span>
+
+            <h1>Start Small.<br>Achieve More.</h1>
+
+            <p>
+                Turn your daily plans into achievements.
+                Organize tasks, stay consistent and make
+                every day productive with DOFINITY.
+            </p>
+        </div>
+
+        <div class="visual-area">
+            <img
+                src="./dofinity-complete-illustration.png"
+                alt="DOFINITY productivity workspace"
+                class="human-animation"
+            >
+        </div>
+
+        <footer class="left-footer">
+            DOFINITY · YOUR PRODUCTIVITY SPACE
+        </footer>
+
+    </section>
+
+
+    <!-- RIGHT PANEL -->
+    <section class="right-panel">
+
+        <div class="login-box">
+
+            <div class="meaning-line">DO + INFINITE TASKS</div>
+
+            <h2>Create Your Account</h2>
+
+            <p class="login-subtitle">
+                Join DOFINITY and start organizing your tasks
+            </p>
+
+            <!-- SIGNUP FORM -->
+            <form id="signupForm">
+
+                <label for="name">Full Name</label>
+
+                <input
+                    type="text"
+                    id="name"
+                    placeholder="Enter your full name"
+                    required
+                >
+
+                <label for="email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    required
+                >
+
+                <label for="password">Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Create a password"
+                    minlength="8"
+                    required
+                >
+
+                <label for="confirmPassword">Confirm Password</label>
+
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Re-enter your password"
+                    minlength="8"
+                    required
+                >
+
+                <button type="submit" class="login-button">
+                    Create Account
+                </button>
+
+            </form>
+
+            <!-- GOOGLE SIGNUP BUTTON -->
+            <div class="google-divider">
+                <span>OR</span>
+            </div>
+
+            <button
+                type="button"
+                id="googleSignupButton"
+                class="google-button"
+            >
+                <span class="google-icon">G</span>
+                Continue with Google
+            </button>
+
+            <!-- LOGIN LINK -->
+            <p class="signup-text">
+                Already have an account?
+                <a href="index.html">Login</a>
+            </p>
+
+            <p class="terms">
+                By creating an account, you agree to our
+                Terms of Service and Privacy Policy.
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+<script src="script.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const googleButton = document.getElementById("googleSignupButton");
+
+        if (googleButton) {
+            googleButton.addEventListener("click", function () {
+
+                alert(
+                    "Google Sign-In is temporarily unavailable. Kindly sign up or log in using your email address."
+                );
+
+            });
+        }
+
+    });
+</script>
+
+</body>
+</html>
