@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", async function () {
 
-    const API_URL = "http://localhost:5000/api";
+    const API_URL = "https://dofinity-project-management-tool.onrender.com";
     const token = sessionStorage.getItem("dofinityToken");
     const savedUser = sessionStorage.getItem("dofinityUser");
 
