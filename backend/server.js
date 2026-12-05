@@ -8,7 +8,9 @@ const cors = require("cors");
 const app = express();
 
 app.use(cors({
-    origin: "http://127.0.0.1:5500",
+    origin: [
+    "http://127.0.0.1:5500",
+    "https://dofinity-project-management-tool-1.onrender.com"],
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"]
 }));
