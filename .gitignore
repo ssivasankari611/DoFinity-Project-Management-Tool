@@ -2,3 +2,11 @@ node_modules/
 **/node_modules/
 .env
 **/.env
+# Firebase local cache
+.firebase/
+
+# ZIP backup files
+*.zip
+
+# Dashboard backup
+frontend/dashboard-backup.js

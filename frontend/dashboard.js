@@ -1,32 +1,47 @@
+import { auth, db } from "./firebase.js";
+
+import {
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+    collection,
+    getDocs,
+    addDoc,
+    updateDoc,
+    deleteDoc,
+    doc,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
 
 document.addEventListener("DOMContentLoaded", async function () {
 
     // ========================================
-    // CONFIGURATION
+    // FIREBASE AUTHENTICATION
     // ========================================
 
-    const API_URL = "https://dofinity-project-management-tool.onrender.com/api";
+    const currentUser = await new Promise((resolve) => {
+        let unsubscribe = () => {};
+        unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+            unsubscribe();
+            resolve(firebaseUser);
+        });
+    });
 
-    const token = sessionStorage.getItem("dofinityToken");
-    const savedUser = sessionStorage.getItem("dofinityUser");
-
-    if (!savedUser || !token) {
+    if (!currentUser) {
         window.location.href = "index.html";
         return;
     }
 
-    let user;
-
-    try {
-        user = JSON.parse(savedUser);
-    } catch (error) {
-        sessionStorage.removeItem("dofinityUser");
-        sessionStorage.removeItem("dofinityToken");
-        window.location.href = "index.html";
-        return;
-    }
-
-    const userName = user.name || "User";
+    const user = {
+        uid: currentUser.uid,
+        name: currentUser.displayName || currentUser.email?.split("@")[0] || "User",
+        email: currentUser.email || ""
+    };
+    const uid = currentUser.uid;
+    const userName = user.name;
 
     // ========================================
     // USER DETAILS
@@ -143,56 +158,136 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 
     // ========================================
-    // API REQUEST
+    // FIRESTORE DATA OPERATIONS
     // ========================================
 
+    const userCollection = (name) => collection(db, "users", uid, name);
+    const userDocument = (name, id) => doc(db, "users", uid, name, id);
+
     async function apiRequest(endpoint, options = {}) {
+        const method = (options.method || "GET").toUpperCase();
+        const parts = endpoint.split("/").filter(Boolean);
+        const resource = parts[0];
+        const itemId = parts[1];
+        const payload = options.body ? JSON.parse(options.body) : {};
 
-        const response = await fetch(`${API_URL}${endpoint}`, {
-            ...options,
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`,
-                ...options.headers
+        if (resource === "tasks") {
+            if (method === "GET") {
+                const snapshot = await getDocs(userCollection("tasks"));
+                return snapshot.docs.map((item) => ({ _id: item.id, ...item.data() }));
             }
-        });
-
-        const responseText = await response.text();
-
-        let data = {};
-
-        try {
-            data = responseText ? JSON.parse(responseText) : {};
-        } catch (error) {
-            console.error("Invalid server response:", {
-                endpoint,
-                status: response.status,
-                response: responseText
-            });
-
-            throw new Error(
-                `Server returned an invalid response (${response.status}). Please check the backend.`
-            );
+            if (method === "POST") {
+                const created = await addDoc(userCollection("tasks"), {
+                    ...payload,
+                    status: "todo",
+                    createdAt: serverTimestamp(),
+                    updatedAt: serverTimestamp()
+                });
+                return { _id: created.id, ...payload, status: "todo" };
+            }
+            if (method === "PUT" && itemId) {
+                await updateDoc(userDocument("tasks", itemId), {
+                    ...payload,
+                    updatedAt: serverTimestamp()
+                });
+                return { _id: itemId, ...payload };
+            }
+            if (method === "DELETE" && itemId) {
+                await deleteDoc(userDocument("tasks", itemId));
+                return { success: true };
+            }
         }
 
-        if (response.status === 401) {
-            sessionStorage.removeItem("dofinityUser");
-            sessionStorage.removeItem("dofinityToken");
-
-            window.location.href = "index.html";
-
-            throw new Error("Session expired. Please log in again.");
+        if (resource === "events") {
+            if (method === "GET") {
+                const snapshot = await getDocs(userCollection("events"));
+                return snapshot.docs.map((item) => ({ _id: item.id, ...item.data() }));
+            }
+            if (method === "POST") {
+                const created = await addDoc(userCollection("events"), {
+                    ...payload,
+                    createdAt: serverTimestamp()
+                });
+                return { _id: created.id, ...payload };
+            }
+            if (method === "DELETE" && itemId) {
+                await deleteDoc(userDocument("events", itemId));
+                return { success: true };
+            }
         }
 
-        if (!response.ok) {
-            throw new Error(
-                data.message || `Request failed with status ${response.status}.`
-            );
+        if (resource === "streaks" && method === "GET") {
+            return calculateStreaks();
         }
 
-        return data;
+        throw new Error(`Unsupported Firebase operation: ${method} ${endpoint}`);
     }
 
+    function calculateStreaks() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const todayKey = getDateKey(today);
+
+        // A day is successful only when EVERY task due that day is done.
+        // Future-dated tasks never increase today's streak, even if completed early.
+        const tasksByDate = new Map();
+        tasks.filter(task => task.dueDate).forEach(task => {
+            const key = databaseDateKey(task.dueDate);
+            if (!key) return;
+            if (!tasksByDate.has(key)) tasksByDate.set(key, []);
+            tasksByDate.get(key).push(task);
+        });
+
+        const successfulDays = [];
+        const activeDates = [];
+        for (const [key, dayTasks] of tasksByDate.entries()) {
+            const dateParts = key.split('-').map(Number);
+            const dueDay = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
+            dueDay.setHours(0, 0, 0, 0);
+
+            if (dayTasks.every(task => task.status === 'done')) {
+                if (dueDay <= today) successfulDays.push(key);
+                else activeDates.push(key);
+            } else {
+                activeDates.push(key);
+            }
+        }
+
+        successfulDays.sort();
+        activeDates.sort();
+
+        let bestStreak = 0;
+        let run = 0;
+        let previous = null;
+        for (const key of successfulDays) {
+            const [y, m, d] = key.split('-').map(Number);
+            const date = new Date(y, m - 1, d);
+            if (previous) {
+                const diff = Math.round((date - previous) / 86400000);
+                run = diff === 1 ? run + 1 : 1;
+            } else {
+                run = 1;
+            }
+            bestStreak = Math.max(bestStreak, run);
+            previous = date;
+        }
+
+        const successfulSet = new Set(successfulDays);
+        let currentStreak = 0;
+        const cursor = new Date(today);
+        // If today's tasks are not all complete, the current run can end yesterday.
+        if (!successfulSet.has(todayKey)) cursor.setDate(cursor.getDate() - 1);
+        while (successfulSet.has(getDateKey(cursor))) {
+            currentStreak++;
+            cursor.setDate(cursor.getDate() - 1);
+        }
+
+        const totalTracked = successfulDays.length + activeDates.length;
+        const consistency = totalTracked
+            ? Math.round(successfulDays.length / totalTracked * 100)
+            : 0;
+        return { currentStreak, bestStreak, consistency, successfulDays, activeDates };
+    }
 
     // ========================================
     // CUSTOM NOTIFICATION
@@ -666,35 +761,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             `${completionRate}%`;
 
 
-        // PLANNED VS COMPLETED
-
-        const plannedTasks = tasks.filter(
-            task => Boolean(task.dueDate)
-        );
-
-        const completedPlannedTasks = plannedTasks.filter(
-            task => task.status === "done"
-        );
-
-        document.getElementById("plannedTaskValue").textContent =
-            plannedTasks.length;
-
-        document.getElementById("completedTaskValue").textContent =
-            completedPlannedTasks.length;
-
-        const plannedHeight = plannedTasks.length === 0 ? 0 : 100;
-
-        const completedHeight = plannedTasks.length === 0
-            ? 0
-            : (completedPlannedTasks.length / plannedTasks.length) * 100;
-
-        document.getElementById("plannedTaskBar").style.height =
-            `${plannedHeight}%`;
-
-        document.getElementById("completedTaskBar").style.height =
-            `${completedHeight}%`;
-
-
         // DIFFICULTY BREAKDOWN
 
         const difficultyCounts = {
@@ -724,113 +790,87 @@ document.addEventListener("DOMContentLoaded", async function () {
             `${(difficultyCounts.Hard / difficultyMax) * 100}%`;
 
 
-        // WEEKLY PLANNED VS COMPLETED CHART
-
+        // DAILY PLANNED VS COMPLETED (MONDAY TO SUNDAY)
         const chart = document.getElementById("weeklyChart");
-
         if (!chart) return;
 
         chart.innerHTML = "";
 
         const today = new Date();
-
         const mondayOffset = (today.getDay() + 6) % 7;
-
         const weekStart = new Date(
-            today.getFullYear(),
-            today.getMonth(),
-            today.getDate() - mondayOffset
+            today.getFullYear(), today.getMonth(), today.getDate() - mondayOffset
         );
-
-        const dayLabels = [
-            "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"
-        ];
+        const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
         const weeklyData = dayLabels.map((dayLabel, index) => {
-
             const dayDate = new Date(
-                weekStart.getFullYear(),
-                weekStart.getMonth(),
-                weekStart.getDate() + index
+                weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + index
             );
-
             const dayKey = getDateKey(dayDate);
-
-            const dayTasks = tasks.filter(task =>
-                databaseDateKey(task.dueDate) === dayKey
+            const dayTasks = tasks.filter(
+                task => task.dueDate && databaseDateKey(task.dueDate) === dayKey
             );
-
-            return {
-                dayLabel,
-                planned: dayTasks.length,
-                completed: dayTasks.filter(
-                    task => task.status === "done"
-                ).length
-            };
+            const planned = dayTasks.length;
+            const completed = dayTasks.filter(task => task.status === "done").length;
+            const percentage = planned === 0 ? 0 : Math.round((completed / planned) * 100);
+            return { dayLabel, planned, completed, percentage };
         });
 
-        const maxTasks = Math.max(
-            ...weeklyData.map(day => day.planned),
-            1
-        );
-
         weeklyData.forEach(day => {
-
             const item = document.createElement("div");
             item.className = "weekly-bar-item";
 
-            const plannedHeight = (day.planned / maxTasks) * 100;
-            const completedHeight = (day.completed / maxTasks) * 100;
-
-            const values = document.createElement("div");
-            values.className = "weekly-values";
-
-            const plannedValue = document.createElement("span");
-            plannedValue.textContent = day.planned;
-
-            const completedValue = document.createElement("span");
-            completedValue.textContent = day.completed;
-
-            values.append(plannedValue, completedValue);
+            const percentage = document.createElement("span");
+            percentage.className = "weekly-bar-value";
+            percentage.textContent = `${day.percentage}% complete`;
+            percentage.title = `${day.completed} completed out of ${day.planned} planned`;
 
             const bars = document.createElement("div");
             bars.className = "weekly-day-bars";
 
             const plannedTrack = document.createElement("div");
-            plannedTrack.className = "weekly-column-track";
+            plannedTrack.className = "weekly-bar-track weekly-planned-track";
+            plannedTrack.setAttribute("aria-label", `${day.dayLabel}: ${day.planned} planned`);
 
             const plannedFill = document.createElement("div");
+            plannedFill.className = "weekly-bar-fill weekly-planned-fill";
+            plannedFill.style.height = day.planned === 0 ? "0%" : "100%";
 
-            plannedFill.className =
-                "weekly-column-fill weekly-planned-fill";
-
-            plannedFill.style.height = `${plannedHeight}%`;
-
-            plannedTrack.appendChild(plannedFill);
+            const plannedCount = document.createElement("span");
+            plannedCount.className = "weekly-count-label";
+            plannedCount.textContent = day.planned;
+            plannedTrack.append(plannedFill, plannedCount);
 
             const completedTrack = document.createElement("div");
-            completedTrack.className = "weekly-column-track";
+            completedTrack.className = "weekly-bar-track weekly-completed-track";
+            completedTrack.setAttribute("aria-label", `${day.dayLabel}: ${day.completed} completed`);
 
             const completedFill = document.createElement("div");
+            completedFill.className = "weekly-bar-fill weekly-completed-fill";
+            completedFill.style.height = day.planned === 0
+                ? "0%"
+                : `${day.percentage}%`;
 
-            completedFill.className =
-                "weekly-column-fill weekly-completed-fill";
-
-            completedFill.style.height = `${completedHeight}%`;
-
-            completedTrack.appendChild(completedFill);
+            const completedCount = document.createElement("span");
+            completedCount.className = "weekly-count-label";
+            completedCount.textContent = day.completed;
+            completedTrack.append(completedFill, completedCount);
 
             bars.append(plannedTrack, completedTrack);
 
-            const label = document.createElement("span");
+            const legend = document.createElement("div");
+            legend.className = "weekly-day-legend";
+            legend.innerHTML = '<span>Plan</span><span>Done</span>';
 
+            const label = document.createElement("span");
             label.className = "weekly-bar-label";
             label.textContent = day.dayLabel;
 
-            item.append(values, bars, label);
-
+            item.append(percentage, bars, legend, label);
             chart.appendChild(item);
         });
+
     }
 
 
@@ -887,9 +927,14 @@ document.addEventListener("DOMContentLoaded", async function () {
 
             if (!column) return;
 
-            const columnTasks = tasks.filter(
-                task => task.status === status
-            );
+            // Show the nearest due date first; tasks without a due date go last.
+            const columnTasks = tasks
+                .filter(task => task.status === status)
+                .sort((a, b) => {
+                    const dateA = a.dueDate ? databaseDateKey(a.dueDate) : '9999-12-31';
+                    const dateB = b.dueDate ? databaseDateKey(b.dueDate) : '9999-12-31';
+                    return dateA.localeCompare(dateB);
+                });
 
             if (columnTasks.length === 0) {
 
@@ -1276,10 +1321,15 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         document.getElementById("confirmLogoutNow").addEventListener(
             "click",
-            () => {
+            async () => {
 
-                sessionStorage.removeItem("dofinityUser");
-                sessionStorage.removeItem("dofinityToken");
+                try {
+                    await signOut(auth);
+                } catch (error) {
+                    console.error("Logout error:", error);
+                    notify("Unable to log out. Please try again.", "error");
+                    return;
+                }
 
                 overlay.innerHTML = `
                     <div class="logout-modal">
